@@ -1,0 +1,113 @@
+﻿x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:-production}
+  SECRET_KEY: ${SECRET_KEY:-nexus-top-secret-change-me}
+  DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://postgres:postgres@postgres:5432/nexussales}
+  REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_API_BASE: ${OPENAI_API_BASE:-https://dashscope.aliyuncs.com/compatible-mode/v1}
+  OPENAI_MODEL: ${OPENAI_MODEL:-qwen-max-latest}
+  MODEL_PROFILE: ${MODEL_PROFILE:-plan_a_cost_latency}
+  MODEL_MAIN: ${MODEL_MAIN:-qwen-max-latest}
+  MODEL_MAIN_FALLBACK: ${MODEL_MAIN_FALLBACK:-qwen-plus-latest}
+  MODEL_FAST: ${MODEL_FAST:-qwen-turbo-latest}
+  MODEL_FAST_FALLBACK: ${MODEL_FAST_FALLBACK:-qwen-plus-latest}
+  MODEL_LONG_CONTEXT: ${MODEL_LONG_CONTEXT:-qwen-max-latest}
+  MODEL_LONG_CONTEXT_FALLBACK: ${MODEL_LONG_CONTEXT_FALLBACK:-qwen-plus-latest}
+  MODEL_REASONING: ${MODEL_REASONING:-qwen-plus-latest}
+  MODEL_REASONING_FALLBACK: ${MODEL_REASONING_FALLBACK:-qwen-turbo-latest}
+  EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-hash}
+  OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-v4}
+  RAG_TOP_K: ${RAG_TOP_K:-3}
+  ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+  ADMIN_TIMEZONE: ${ADMIN_TIMEZONE:-Asia/Shanghai}
+  WIDGET_RATE_LIMIT_ENABLED: ${WIDGET_RATE_LIMIT_ENABLED:-true}
+  WIDGET_RATE_LIMIT_VISITOR_PER_MIN: ${WIDGET_RATE_LIMIT_VISITOR_PER_MIN:-30}
+  WIDGET_RATE_LIMIT_IP_PER_MIN: ${WIDGET_RATE_LIMIT_IP_PER_MIN:-60}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-nexussales}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - nexus_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-nexussales}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - nexus_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment: *backend-env
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  worker:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    command: ["celery", "-A", "app.tasks.celery_app.celery_app", "worker", "-l", "info"]
+    environment: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    ports:
+      - "${FRONTEND_PORT:-3300}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+volumes:
+  nexus_postgres_data:
+  nexus_redis_data:
+

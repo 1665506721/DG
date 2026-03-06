@@ -1,0 +1,40 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-foreground antialiased;
+    background-image:
+      radial-gradient(at 50% 0%, rgba(99, 102, 241, 0.05) 0, transparent 50%),
+      radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.03) 0, transparent 40%);
+  }
+}
+
+.shell-grid {
+  @apply grid gap-6 lg:grid-cols-[260px_1fr];
+}
+
+.panel {
+  @apply rounded-[1.5rem] border border-border bg-white p-8 shadow-premium transition-all duration-300 hover:shadow-premium-hover;
+}
+
+.workbench-sidebar {
+  @apply lg:sticky lg:top-6 lg:self-start lg:h-[calc(100vh-3rem)] lg:overflow-y-auto bg-slate-900 border-none shadow-2xl p-6 rounded-[2rem] text-slate-300;
+}
+
+.nav-link {
+  @apply flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200;
+}
+
+.nav-link-active {
+  @apply bg-white text-slate-900 shadow-sidebar-item scale-[1.02];
+}
+
+.nav-link-inactive {
+  @apply text-slate-500 hover:bg-white/5 hover:text-white;
+}
+
+.sidebar-heading {
+  @apply px-4 text-[11px] font-black uppercase tracking-[0.1em] text-slate-600 mb-2 mt-6;
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "eval-001",
+    "query": "pricing starter solo users",
+    "expect": { "source_contains": "eval:miniset:pricing" }
+  },
+  {
+    "id": "eval-002",
+    "query": "growth plan team workflow price",
+    "expect": { "source_contains": "eval:miniset:pricing" }
+  },
+  {
+    "id": "eval-003",
+    "query": "pro plan analytics and sla",
+    "expect": { "source_contains": "eval:miniset:pricing" }
+  },
+  {
+    "id": "eval-004",
+    "query": "tax and discount quote rules",
+    "expect": { "source_contains": "eval:miniset:pricing" }
+  },
+  {
+    "id": "eval-005",
+    "query": "conversion improved twenty two percent",
+    "expect": { "source_contains": "eval:miniset:case" }
+  },
+  {
+    "id": "eval-006",
+    "query": "services company pipeline case study",
+    "expect": { "source_contains": "eval:miniset:case" }
+  },
+  {
+    "id": "eval-007",
+    "query": "automated followups boost conversion",
+    "expect": { "source_contains": "eval:miniset:case" }
+  },
+  {
+    "id": "eval-008",
+    "query": "social proof relevant customer case",
+    "expect": { "source_contains": "eval:miniset:case" }
+  },
+  {
+    "id": "eval-009",
+    "query": "refund policy clarification requirement",
+    "expect": { "source_contains": "eval:miniset:objection" }
+  },
+  {
+    "id": "eval-010",
+    "query": "risk control and contract objection",
+    "expect": { "source_contains": "eval:miniset:objection" }
+  },
+  {
+    "id": "eval-011",
+    "query": "compliance safe wording no guarantee",
+    "expect": { "source_contains": "eval:miniset:objection" }
+  },
+  {
+    "id": "eval-012",
+    "query": "schedule demo after policy review",
+    "expect": { "source_contains": "eval:miniset:objection" }
+  }
+]
